@@ -1,3 +1,9 @@
-richard.wiki.br {
+home.richard.wiki.br {
     reverse_proxy homeassistant:8123
+}
+
+ecos-de-gloria.richard.wiki.br {
+    encode zstd gzip
+    reverse_proxy ecos-de-gloria-app:8000
+    log
 }
