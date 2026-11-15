@@ -1,2 +1,11 @@
 # Arquivo de autenticação gerado localmente; não versionar hashes de senhas.
 /mosquitto/config/passwd
+
+# Variáveis de ambiente, ambiente virtual local e cache Python
+.env
+.venv/
+venv/
+__pycache__/
+
+# Skills de sistema do agente
+skills/
