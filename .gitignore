@@ -1,5 +1,6 @@
-# Arquivo de autenticação gerado localmente; não versionar hashes de senhas.
+# Arquivo de autenticação e certificados TLS gerados localmente; não versionar segredos.
 /mosquitto/config/passwd
+/mosquitto/certs/
 
 # Variáveis de ambiente, ambiente virtual local e cache Python
 .env

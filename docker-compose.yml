@@ -15,8 +15,12 @@ services:
   mosquitto:
     image: eclipse-mosquitto:2
     restart: unless-stopped
+    ports:
+      # Apenas MQTTS (TLS); a porta 1883 permanece interna na rede Docker.
+      - "8883:8883"
     volumes:
       - ./mosquitto/config:/mosquitto/config:ro
+      - ./mosquitto/certs:/mosquitto/certs:ro
       - mosquitto_data:/mosquitto/data
 
   caddy:
