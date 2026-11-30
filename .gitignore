@@ -1,6 +1,7 @@
-# Arquivo de autenticação e certificados TLS gerados localmente; não versionar segredos.
+# Inclua apenas o certificado público da CA entre os arquivos TLS.
 /mosquitto/config/passwd
-/mosquitto/certs/
+/mosquitto/certs/*
+!/mosquitto/certs/ca.crt
 
 # Variáveis de ambiente, ambiente virtual local e cache Python
 .env
