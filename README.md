@@ -20,7 +20,7 @@ Home Assistant, Mosquitto e Caddy em contêineres, para a atividade de IoT.
 
    O arquivo contém hashes de senha e não deve ser versionado. O parâmetro `-c` sobrescreve um arquivo existente; para adicionar outro usuário depois, omita-o e reinicie o Mosquitto.
 
-5. Gere a CA própria e o certificado TLS do Mosquitto para `mqtt.richard.wiki.br` (validade de 10 anos; os arquivos em `mosquitto/certs/` são ignorados pelo Git):
+5. Para uma nova instalação, gere uma CA e um certificado TLS para `mqtt.richard.wiki.br`. Os certificados têm validade de 10 anos.
 
    ```bash
    mkdir -p mosquitto/certs
@@ -89,5 +89,5 @@ O nome `mosquitto` é resolvido pela rede do Compose. Para acompanhar a atividad
 
 - **Host**: `mqtt.richard.wiki.br`
 - **Porta**: `8883`
-- **TLS**: habilitado, validando contra o certificado público `mosquitto/certs/ca.crt` (copiado da VPS).
+- **TLS**: valide com o certificado público `mosquitto/certs/ca.crt`. O repositório inclui a CA da VPS atual.
 - **Autenticação**: usuário `homeassistant` (ou outro criado no `passwd`) e senha correspondente.

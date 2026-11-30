@@ -25,7 +25,6 @@ if not senha:
 if not CA_PATH.is_file():
     raise RuntimeError(
         f"Certificado CA não encontrado em {CA_PATH}. "
-        "Copie o arquivo ca.crt da VPS para esse caminho."
     )
 
 mqtt.single(
