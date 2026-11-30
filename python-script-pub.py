@@ -4,11 +4,13 @@ from pathlib import Path
 from dotenv import load_dotenv
 import paho.mqtt.publish as mqtt
 
-ENV_PATH = Path(__file__).resolve().parent / ".env"
+BASE_DIR = Path(__file__).resolve().parent
+ENV_PATH = BASE_DIR / ".env"
+CA_PATH = BASE_DIR / "mosquitto" / "certs" / "ca.crt"
 load_dotenv(dotenv_path=ENV_PATH)
 
-BROKER = "mosquitto"
-PORTA = 1883
+BROKER = "mqtt.richard.wiki.br"
+PORTA = 8883
 TOPICO = "casa/energia"
 USUARIO = "homeassistant"
 
@@ -19,12 +21,19 @@ if not senha:
         f"({ENV_PATH})."
     )
 
+if not CA_PATH.is_file():
+    raise RuntimeError(
+        f"Certificado CA não encontrado em {CA_PATH}. "
+        "Copie o arquivo ca.crt da VPS para esse caminho."
+    )
+
 mqtt.single(
     topic=TOPICO,
     payload="Alto consumo de energia",
     hostname=BROKER,
     port=PORTA,
     auth={"username": USUARIO, "password": senha},
+    tls={"ca_certs": str(CA_PATH)},
 )
 
 print(f"Mensagem publicada em {TOPICO}")
