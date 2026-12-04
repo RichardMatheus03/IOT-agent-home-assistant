@@ -16,6 +16,8 @@ class MqttManager {
     String _clientId;
     String _lastTopic;
     String _lastMessage;
+    String _subscribedTopic;
+
 
     static MqttManager* _instance;
 
@@ -101,14 +103,20 @@ class MqttManager {
       return _client.publish(topic, message.c_str(), true);
     }
 
-    String sub(const char* topic) {
+    bool sub(const char* topic) {
+      if (!topic || topic[0] == '\0') return false;
+      _subscribedTopic = String(topic);
       if (_client.connected()) {
-        _client.subscribe(topic);
+        return _client.subscribe(_subscribedTopic.c_str());
       }
+      return false;
+    }
+
+    String read(const char* topic) {
       if (_lastTopic == topic && _lastMessage.length() > 0) {
-            String msg = _lastMessage;
-            _lastMessage = "";
-            return msg;
+        String msg = _lastMessage;
+        _lastMessage = ""; //Esvazia a mensagem quando lida, para evitar que repita a mesma ação no main loop
+        return msg;
       }
       return "";
     }

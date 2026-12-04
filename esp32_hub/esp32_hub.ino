@@ -7,23 +7,25 @@
 DHT sensor(2); // gpio 2 
 WifiManager wifi;
 MqttManager mqtt;
-ACRemote ac(1);
+ACRemote ac(10);
 
 void setup() {
   Serial.begin(115200);
   sensor.begin();
-  if (wifi.begin("WIFI_SSID", "WIFI_PASSWORD")) {
+  ac.begin();
+  if (wifi.begin(WIFI_SSID, WIFI_PASSWORD)) {
     Serial.println("WiFi conectado");
   } else {
     Serial.print("impossível conectar Wi-Fi: ");
     Serial.println(wifi.getState());
   }
-  if (mqtt.begin("MQTT_BROKER", "MQTT_USER", "MQTT_PASS")) {
+  if (mqtt.begin(MQTT_BROKER, MQTT_USER, MQTT_PASS)) {
     Serial.println("MQTT conectado");
   } else {
     Serial.print("impossível conectar MQTT: ");
     Serial.println(mqtt.getState());
   }
+  mqtt.sub("casa/sala/ar");
 }
 
 void loop() {
@@ -59,7 +61,7 @@ void loop() {
     }
   }
 
-  String acCmd = mqtt.sub("casa/sala/ar");
+  String acCmd = mqtt.read("casa/sala/ar");
   if (acCmd.length() > 0) {
     Serial.println("Mensagem recebida: " + acCmd);
     int cmd = acCmd.toInt();
