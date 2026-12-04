@@ -3,11 +3,12 @@
 
 #include <Arduino.h>
 #include <WiFi.h>
+#include <WiFiClientSecure.h>
 #include <PubSubClient.h>
 
 class MqttManager {
   private:
-    WiFiClient _netClient;
+    WiFiClientSecure _netClient;
     PubSubClient _client;
     const char* _broker;
     uint16_t _port;
@@ -17,7 +18,6 @@ class MqttManager {
     String _lastTopic;
     String _lastMessage;
     String _subscribedTopic;
-
 
     static MqttManager* _instance;
 
@@ -83,6 +83,26 @@ class MqttManager {
       _user = user;
       _pass = pass;
       _clientId = _resolveClientId(clientId);
+
+      _client.setServer(_broker, _port);
+      return _connectBroker();
+    }
+
+    //Com autenticação e TLS
+    bool beginTLS(const char* broker, const char* user, const char* pass,
+               uint16_t port = 1883, const char* clientId = nullptr,
+               const char* caCert = nullptr) {
+      _broker = broker;
+      _port = port;
+      _user = user;
+      _pass = pass;
+      _clientId = _resolveClientId(clientId);
+
+      if (caCert != nullptr && caCert[0] != '\0') {
+        _netClient.setCACert(caCert);
+      } else {
+        _netClient.setInsecure();
+      }
 
       _client.setServer(_broker, _port);
       return _connectBroker();

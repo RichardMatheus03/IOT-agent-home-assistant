@@ -11,4 +11,11 @@ static const uint16_t MQTT_PORT  = 1883;
 static const char* MQTT_USER     = "user";
 static const char* MQTT_PASS     = "********";
 
+static const char* MQTT_CA_CERT = R"EOF(
+-----BEGIN CERTIFICATE-----
+...
+...
+-----END CERTIFICATE-----
+)EOF";
+
 #endif

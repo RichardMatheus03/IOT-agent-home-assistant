@@ -19,7 +19,7 @@ void setup() {
     Serial.print("impossível conectar Wi-Fi: ");
     Serial.println(wifi.getState());
   }
-  if (mqtt.begin(MQTT_BROKER, MQTT_USER, MQTT_PASS)) {
+  if (mqtt.beginTLS(MQTT_BROKER, MQTT_USER, MQTT_PASS, MQTT_PORT, nullptr, MQTT_CA_CERT)) {
     Serial.println("MQTT conectado");
   } else {
     Serial.print("impossível conectar MQTT: ");

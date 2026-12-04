@@ -13,4 +13,4 @@ __pycache__/
 skills/
 
 # Credenciais de Wi-fi e MQTT do código do ESP
-.secrets.h
+secrets.h
