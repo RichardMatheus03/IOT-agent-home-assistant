@@ -11,3 +11,6 @@ __pycache__/
 
 # Skills de sistema do agente
 skills/
+
+# Credenciais de Wi-fi e MQTT do código do ESP
+secrets.h
