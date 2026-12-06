@@ -26,6 +26,9 @@ services:
   ponte:
     build: ./ponte
     restart: unless-stopped
+    environment:
+      WHATSAPP_SELF_JID: "${WHATSAPP_SELF_JID:-}"
+      WHATSAPP_COMMAND_PREFIX: "${WHATSAPP_COMMAND_PREFIX:-}"
     ports:
       - "1628:1628"
 
