@@ -1,6 +1,6 @@
 # IOT-agent-home-assistant
 
-Home Assistant, Mosquitto e Caddy em contêineres, para a atividade de IoT.
+Home Assistant, Mosquitto, Caddy e um receptor de webhooks da Evolution em contêineres para a atividade de IoT.
 
 ## Preparação na VPS
 
@@ -91,3 +91,16 @@ O nome `mosquitto` é resolvido pela rede do Compose. Para acompanhar a atividad
 - **Porta**: `8883`
 - **TLS**: valide com o certificado público `mosquitto/certs/ca.crt`. O repositório inclui a CA da VPS atual.
 - **Autenticação**: usuário `homeassistant` (ou outro criado no `passwd`) e senha correspondente.
+
+## Receber webhooks da Evolution API
+
+Na VPS, a partir da pasta deste projeto, suba o serviço `ponte` e acompanhe os acessos.
+
+```bash
+docker compose up -d --build ponte
+docker compose logs -f ponte
+```
+
+O Compose publica a porta TCP `1628` na VPS. Com a Evolution em outra rede Docker da mesma VPS, cadastre `http://10.0.0.4:1628/webhooks/evolution` na instância conectada ao WhatsApp. Em outra instalação, use um endereço da VPS acessível pelo contêiner da Evolution.
+
+No Evolution Manager, ative o webhook da instância, selecione `MESSAGES_UPSERT` e deixe **Webhook by Events** e **Base64** desativados. O receptor aceita um objeto JSON em `POST /webhooks/evolution` e retorna `204`. Esse status nos logs da ponte confirma a entrega do evento.
