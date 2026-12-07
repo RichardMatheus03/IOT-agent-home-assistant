@@ -29,6 +29,8 @@ services:
     environment:
       WHATSAPP_SELF_JID: "${WHATSAPP_SELF_JID:-}"
       WHATSAPP_COMMAND_PREFIX: "${WHATSAPP_COMMAND_PREFIX:-}"
+      HERMES_URL: "${HERMES_URL:-}"
+      HERMES_API_KEY: "${HERMES_API_KEY:-}"
     ports:
       - "1628:1628"
 
