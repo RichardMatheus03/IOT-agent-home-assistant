@@ -81,10 +81,15 @@ def enviar_resposta_evolution(instancia: str, resposta: str) -> None:
         logger.warning("RESPONSE_BOT_CONTENT começa com o prefixo dos comandos.")
         return
 
+    payload = {
+        "number": WHATSAPP_SELF_JID,
+        "text": texto,
+        "linkPreview": False,
+    }
     try:
         requisicao = Request(
             f"{EVOLUTION_URL}/message/sendText/{quote(instancia, safe='')}",
-            data=json.dumps({"number": WHATSAPP_SELF_JID, "text": texto}).encode("utf-8"),
+            data=json.dumps(payload).encode("utf-8"),
             headers={"apikey": EVOLUTION_API_KEY, "Content-Type": "application/json"},
             method="POST",
         )
