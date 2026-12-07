@@ -2,6 +2,7 @@ import json
 import logging
 import os
 from http.client import HTTPException
+from threading import Lock
 from urllib.error import HTTPError
 from urllib.parse import quote
 from urllib.request import Request, urlopen
@@ -10,6 +11,7 @@ from fastapi import BackgroundTasks, FastAPI, Response
 
 app = FastAPI()
 logger = logging.getLogger("uvicorn.error")
+hermes_lock = Lock()
 
 WHATSAPP_SELF_JID = os.getenv("WHATSAPP_SELF_JID", "").strip()
 WHATSAPP_COMMAND_PREFIX = os.getenv("WHATSAPP_COMMAND_PREFIX", "")
@@ -20,14 +22,16 @@ EVOLUTION_API_KEY = os.getenv("EVOLUTION_API_KEY", "").strip()
 RESPONSE_BOT_CONTENT = "🤖:"
 
 
-def perguntar_ao_hermes(pergunta: str) -> str:
+def perguntar_ao_hermes(pergunta: str, instancia: str) -> str:
     payload = {
         "model": "hermes-agent",
-        "messages": [{"role": "user", "content": pergunta}],
+        "input": pergunta,
+        "conversation": f"whatsapp:{instancia}:{WHATSAPP_SELF_JID}",
+        "store": True,
         "stream": False,
     }
     requisicao = Request(
-        f"{HERMES_URL}/v1/chat/completions",
+        f"{HERMES_URL}/v1/responses",
         data=json.dumps(payload).encode("utf-8"),
         headers={
             "Authorization": f"Bearer {HERMES_API_KEY}",
@@ -35,11 +39,27 @@ def perguntar_ao_hermes(pergunta: str) -> str:
         },
         method="POST",
     )
-    with urlopen(requisicao, timeout=90) as resposta:
+    # O Hermes precisa salvar um turno antes que o próximo carregue o histórico.
+    with hermes_lock, urlopen(requisicao, timeout=90) as resposta:
         dados = json.load(resposta)
 
-    texto = dados["choices"][0]["message"]["content"]
-    if not isinstance(texto, str) or not texto.strip():
+    if dados["status"] not in ("completed", "incomplete"):
+        raise ValueError("O Hermes não concluiu a solicitação.")
+
+    trechos = []
+    for item in dados["output"]:
+        if (
+            item["type"] != "message"
+            or item["role"] != "assistant"
+            or item.get("phase") == "commentary"
+        ):
+            continue
+        for conteudo in item["content"]:
+            if conteudo["type"] == "output_text":
+                trechos.append(conteudo["text"])
+
+    texto = "\n".join(trechos).strip()
+    if not texto:
         raise ValueError("O Hermes retornou uma resposta sem texto.")
     return texto
 
@@ -83,14 +103,14 @@ def processar_comando(pergunta: str, instancia: str) -> None:
         return
 
     try:
-        resposta = perguntar_ao_hermes(pergunta)
+        resposta = perguntar_ao_hermes(pergunta, instancia)
     except HTTPError as erro:
         logger.warning("O Hermes respondeu com HTTP %s.", erro.code)
         erro.close()
     except (OSError, HTTPException):
         logger.warning("Falha na comunicação com o Hermes.")
     except (ValueError, KeyError, IndexError, TypeError):
-        logger.warning("O Hermes retornou uma resposta inválida.")
+        logger.warning("O Hermes não retornou uma resposta utilizável.")
     else:
         logger.info("Resposta do Hermes. %r", resposta)
         enviar_resposta_evolution(instancia, resposta)
